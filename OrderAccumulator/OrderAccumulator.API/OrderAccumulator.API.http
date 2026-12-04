@@ -1,0 +1,30 @@
+@OrderAccumulator.API_HostAddress = http://localhost:5080
+
+GET {{OrderAccumulator.API_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+POST {{OrderAccumulator.API_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "ativo": "PETR4",
+  "lado": "C",
+  "quantidade": 584,
+  "preco": 54.87
+}
+
+###
+
+POST {{OrderAccumulator.API_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "ativo": "PETR4",
+  "lado": "C",
+  "quantidade": 0,
+  "preco": 54.87
+}
+
+###
