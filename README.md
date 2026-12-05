@@ -4,7 +4,7 @@
 
 ![.NET](https://img.shields.io/badge/.NET-10.0-092C3B?style=flat-square&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-ASP.NET_Core-092C3B?style=flat-square&logo=csharp&logoColor=white)
-![React](https://img.shields.io/badge/React-18-092C3B?style=flat-square&logo=react&logoColor=61DAFB)
+![React](https://img.shields.io/badge/React-19-092C3B?style=flat-square&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-092C3B?style=flat-square&logo=typescript&logoColor=3178C6)
 ![Vite](https://img.shields.io/badge/Vite-6-092C3B?style=flat-square&logo=vite&logoColor=646CFF)
 ![xUnit](https://img.shields.io/badge/Testes-xUnit-06A96D?style=flat-square)
@@ -84,7 +84,6 @@ flowchart TD
 ```text
 flowa-order-challenge/
 ├── README.md
-├── PLANO_DO_PROJETO.md
 ├── OrderAccumulator/
 │   ├── OrderAccumulator.sln
 │   ├── OrderAccumulator.API/
@@ -113,7 +112,7 @@ flowa-order-challenge/
 
 | Tecnologia   | Uso no projeto                  |
 | ------------ | ------------------------------- |
-| React 18     | Construção da interface         |
+| React 19     | Construção da interface         |
 | TypeScript   | Tipagem estática                |
 | Vite 6       | Dev server e build              |
 | CSS          | Estilização (sem framework CSS) |
@@ -173,7 +172,8 @@ dotnet run --project OrderAccumulator.API/OrderAccumulator.API.csproj
 
 API disponível em: `http://localhost:5080`  
 Swagger UI: `http://localhost:5080/swagger`  
-OpenAPI JSON: `http://localhost:5080/openapi/v1.json`
+OpenAPI JSON: `http://localhost:5080/openapi/v1.json`  
+Health check: `http://localhost:5080/health`
 
 ### 2. Frontend (OrderGenerator)
 
@@ -270,6 +270,18 @@ Retorna o snapshot atual das exposições por ativo (valores reais do estado em 
   "PETR4": 0,
   "VALE3": 0,
   "VIIA4": 0
+}
+```
+
+### `GET /health`
+
+Verifica se a aplicação está respondendo (usado como health check no deploy).
+
+**Resposta (HTTP 200)**
+
+```json
+{
+  "status": "ok"
 }
 ```
 
