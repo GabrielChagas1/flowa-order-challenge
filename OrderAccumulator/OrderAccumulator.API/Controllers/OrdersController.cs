@@ -9,10 +9,14 @@ namespace OrderAccumulator.API.Controllers;
 public sealed class OrdersController : ControllerBase
 {
     private readonly IOrderAccumulatorService _orderAccumulatorService;
+    private readonly ILogger<OrdersController> _logger;
 
-    public OrdersController(IOrderAccumulatorService orderAccumulatorService)
+    public OrdersController(
+        IOrderAccumulatorService orderAccumulatorService,
+        ILogger<OrdersController> logger)
     {
         _orderAccumulatorService = orderAccumulatorService;
+        _logger = logger;
     }
 
     [HttpPost]
@@ -21,6 +25,12 @@ public sealed class OrdersController : ControllerBase
     public ActionResult<OrderResponse> Post([FromBody] OrderRequest? request)
     {
         var result = _orderAccumulatorService.ProcessOrder(request);
+
+        _logger.LogInformation(
+            "Ordem processada. Status={Status} Ativo={Ativo} Sucesso={Sucesso}",
+            result.Status,
+            request?.Ativo,
+            result.Success);
 
         var response = new OrderResponse
         {
