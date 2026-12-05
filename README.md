@@ -11,16 +11,24 @@
 
 Solução composta por duas aplicações independentes: um **backend** em ASP.NET Core responsável pelas regras de negócio e um **frontend** em React + TypeScript responsável pela interface de envio e acompanhamento das ordens.
 
----
+## 🌐 Demonstração online
+
+  <a href="https://flowa-order-challenge.pages.dev/">
+    <img src="https://img.shields.io/badge/Acessar_Frontend-06A96D?style=for-the-badge&logo=cloudflarepages&logoColor=white" alt="Acessar Frontend" />
+  </a>
+  <a href="https://flowa-order-challenge.onrender.com/swagger">
+    <img src="https://img.shields.io/badge/Documentação_API-85EA2D?style=for-the-badge&logo=swagger&logoColor=black" alt="Documentação API" />
+  </a>
 
 ## Índice
 
+- [Demonstração online](#demonstração-online)
 - [Visão geral](#visão-geral)
 - [Arquitetura](#arquitetura)
 - [Tecnologias utilizadas](#tecnologias-utilizadas)
 - [Regras de negócio](#regras-de-negócio)
 - [Pré-requisitos](#pré-requisitos)
-- [Como executar](#como-executar)
+- [Como executar localmente](#como-executar-localmente)
 - [Contrato da API](#contrato-da-api)
 - [Testes automatizados](#testes-automatizados)
 - [Decisões técnicas](#decisões-técnicas)
@@ -41,10 +49,10 @@ O projeto implementa o fluxo de registro de ordens de compra e venda para ativos
 
 ### Separação de responsabilidades
 
-| Aplicação | Responsabilidade | Fonte de verdade |
-|---|---|---|
-| **OrderGenerator** | Interface, validação básica de UX, chamada HTTP, exibição de resultado/exposição | Não |
-| **OrderAccumulator** | Validação definitiva, cálculo de exposição, limite por ativo, concorrência, estado em memória | Sim |
+| Aplicação            | Responsabilidade                                                                              | Fonte de verdade |
+| -------------------- | --------------------------------------------------------------------------------------------- | ---------------- |
+| **OrderGenerator**   | Interface, validação básica de UX, chamada HTTP, exibição de resultado/exposição              | Não              |
+| **OrderAccumulator** | Validação definitiva, cálculo de exposição, limite por ativo, concorrência, estado em memória | Sim              |
 
 ### Diagrama de arquitetura
 
@@ -65,7 +73,7 @@ flowchart TD
     B -->|Válida| D[lock - seção crítica]
     D --> E[Calcula valor financeiro<br/>quantidade x preço]
     E --> F[Calcula exposição projetada<br/>Compra: +valor / Venda: -valor]
-    F --> G{|Exposição projetada| <= 1.000.000?}
+    F --> G{"Valor absoluto da exposição projetada <= 1.000.000?"}
     G -->|Não| H[HTTP 200<br/>sucesso=false, exposição atual mantida]
     G -->|Sim| I[Atualiza exposição do ativo]
     I --> J[HTTP 200<br/>sucesso=true, nova exposição]
@@ -103,41 +111,41 @@ flowa-order-challenge/
 
 ### Frontend
 
-| Tecnologia | Uso no projeto |
-|---|---|
-| React 18 | Construção da interface |
-| TypeScript | Tipagem estática |
-| Vite 6 | Dev server e build |
-| CSS | Estilização (sem framework CSS) |
-| Fetch API | Comunicação HTTP com o backend |
-| Lucide React | Ícones da interface |
+| Tecnologia   | Uso no projeto                  |
+| ------------ | ------------------------------- |
+| React 18     | Construção da interface         |
+| TypeScript   | Tipagem estática                |
+| Vite 6       | Dev server e build              |
+| CSS          | Estilização (sem framework CSS) |
+| Fetch API    | Comunicação HTTP com o backend  |
+| Lucide React | Ícones da interface             |
 
 ### Backend
 
-| Tecnologia | Uso no projeto |
-|---|---|
-| .NET 10 / C# | Plataforma e linguagem |
-| ASP.NET Core Web API | API REST |
-| Swagger / OpenAPI | Documentação e inspeção da API |
-| xUnit | Testes automatizados do backend |
+| Tecnologia           | Uso no projeto                  |
+| -------------------- | ------------------------------- |
+| .NET 10 / C#         | Plataforma e linguagem          |
+| ASP.NET Core Web API | API REST                        |
+| Swagger / OpenAPI    | Documentação e inspeção da API  |
+| xUnit                | Testes automatizados do backend |
 
 ## Regras de negócio
 
-| Regra | Detalhe |
-|---|---|
-| **Ativos permitidos** | `PETR4`, `VALE3`, `VIIA4` |
-| **Lados aceitos** | `C` (compra) e `V` (venda) |
-| **Cálculo financeiro** | `valor da ordem = quantidade × preço` |
-| **Compra (`C`)** | Soma o valor na exposição do ativo |
-| **Venda (`V`)** | Subtrai o valor da exposição do ativo |
-| **Limite por ativo** | `R$ 1.000.000,00` (valor absoluto da exposição projetada) |
-| **Exposição positiva/negativa** | Permitida, desde que dentro do limite absoluto |
-| **Independência entre ativos** | Cada ativo possui exposição própria |
-| **Ordem rejeitada por limite** | Não altera a exposição; retorna exposição atual |
-| **Ordem inválida** | Não altera a exposição; retorna HTTP 400 com contrato |
-| **Validação definitiva** | Sempre no backend |
-| **Concorrência** | Atualização protegida com `lock` em serviço `Singleton` |
-| **Persistência** | Em memória (perdida ao reiniciar o backend) |
+| Regra                           | Detalhe                                                   |
+| ------------------------------- | --------------------------------------------------------- |
+| **Ativos permitidos**           | `PETR4`, `VALE3`, `VIIA4`                                 |
+| **Lados aceitos**               | `C` (compra) e `V` (venda)                                |
+| **Cálculo financeiro**          | `valor da ordem = quantidade × preço`                     |
+| **Compra (`C`)**                | Soma o valor na exposição do ativo                        |
+| **Venda (`V`)**                 | Subtrai o valor da exposição do ativo                     |
+| **Limite por ativo**            | `R$ 1.000.000,00` (valor absoluto da exposição projetada) |
+| **Exposição positiva/negativa** | Permitida, desde que dentro do limite absoluto            |
+| **Independência entre ativos**  | Cada ativo possui exposição própria                       |
+| **Ordem rejeitada por limite**  | Não altera a exposição; retorna exposição atual           |
+| **Ordem inválida**              | Não altera a exposição; retorna HTTP 400 com contrato     |
+| **Validação definitiva**        | Sempre no backend                                         |
+| **Concorrência**                | Atualização protegida com `lock` em serviço `Singleton`   |
+| **Persistência**                | Em memória (perdida ao reiniciar o backend)               |
 
 ### Validações de entrada (backend)
 
@@ -153,13 +161,7 @@ flowa-order-challenge/
 - Navegador web moderno
 - Opcional: Visual Studio, VS Code ou terminal PowerShell
 
-## Como executar
-
-### Ambiente publicado (demonstração)
-
-- **Frontend:** https://flowa-order-challenge.pages.dev/
-- **Backend (API):** https://flowa-order-challenge.onrender.com
-- **Swagger:** https://flowa-order-challenge.onrender.com/swagger
+## Como executar localmente
 
 ### 1. Backend (OrderAccumulator)
 
@@ -221,7 +223,7 @@ Envia uma ordem para processamento.
   "ativo": "PETR4",
   "lado": "C",
   "quantidade": 100,
-  "preco": 10.00
+  "preco": 10.0
 }
 ```
 
@@ -230,7 +232,7 @@ Envia uma ordem para processamento.
 ```json
 {
   "sucesso": true,
-  "exposicao_atual": 1000.00,
+  "exposicao_atual": 1000.0,
   "msg_erro": null
 }
 ```
@@ -240,7 +242,7 @@ Envia uma ordem para processamento.
 ```json
 {
   "sucesso": false,
-  "exposicao_atual": 900000.00,
+  "exposicao_atual": 900000.0,
   "msg_erro": "Limite de exposição financeira excedido."
 }
 ```
@@ -250,7 +252,7 @@ Envia uma ordem para processamento.
 ```json
 {
   "sucesso": false,
-  "exposicao_atual": -2000.00,
+  "exposicao_atual": -2000.0,
   "msg_erro": "Quantidade deve ser um número inteiro positivo menor que 100.000."
 }
 ```
@@ -278,6 +280,7 @@ Retorna o snapshot atual das exposições por ativo (valores reais do estado em 
 Arquivo principal: `OrderAccumulator/OrderAccumulator.Tests/Services/OrderAccumulatorServiceTests.cs`
 
 Cenários cobertos:
+
 - primeira compra e primeira venda;
 - compras/vendas subsequentes;
 - independência entre ativos;
@@ -308,12 +311,14 @@ dotnet test OrderAccumulator/OrderAccumulator.sln
 ## Limitações e possíveis evoluções
 
 ### Limitações atuais
+
 - Exposição armazenada apenas em memória (reinício do backend zera os dados).
 - Sem autenticação/autorização.
 - Sem persistência/histórico de ordens.
 - Sem observabilidade avançada (logs estruturados, métricas, tracing).
 
 ### Possíveis evoluções
+
 - Persistência em banco de dados e histórico de ordens.
 - Autenticação e controle de acesso.
 - Testes de integração end-to-end (frontend + backend).
