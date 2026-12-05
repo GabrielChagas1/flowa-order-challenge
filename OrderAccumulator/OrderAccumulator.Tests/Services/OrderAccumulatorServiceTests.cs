@@ -508,6 +508,60 @@ public class OrderAccumulatorServiceTests
         Assert.Equal(0m, exposures["VIIA4"]);
     }
 
+    [Fact]
+    public async Task Duas_requisicoes_simultaneas_devem_ser_processadas_sequencialmente()
+    {
+        var service = CreateService();
+
+        service.ProcessOrder(new OrderRequest
+        {
+            Ativo = "PETR4",
+            Lado = "C",
+            Quantidade = 9_990,
+            Preco = 100.00m
+        });
+
+        using var start = new ManualResetEventSlim(false);
+        using var ready = new CountdownEvent(2);
+
+        var request = new OrderRequest
+        {
+            Ativo = "PETR4",
+            Lado = "C",
+            Quantidade = 10,
+            Preco = 100.00m
+        };
+
+        Task<OrderProcessingResult> SendOrder()
+        {
+            return Task.Run(() =>
+            {
+                ready.Signal();
+                start.Wait();
+
+                return service.ProcessOrder(request);
+            });
+        }
+
+        var task1 = SendOrder();
+        var task2 = SendOrder();
+
+        ready.Wait();
+
+        start.Set();
+
+        var results = await Task.WhenAll(task1, task2);
+
+        Assert.Single(results.Where(
+            r => r.Status == OrderProcessingStatus.Accepted));
+
+        Assert.Single(results.Where(
+            r => r.Status == OrderProcessingStatus.RejectedByLimit));
+
+        Assert.All(results, result =>
+            Assert.Equal(1_000_000.00m, result.Exposure));
+    }
+
     private static OrderAccumulatorService CreateService()
     {
         return new OrderAccumulatorService(new OrderValidator());
