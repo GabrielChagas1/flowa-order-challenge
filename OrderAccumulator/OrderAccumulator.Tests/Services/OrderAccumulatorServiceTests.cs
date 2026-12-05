@@ -349,6 +349,25 @@ public class OrderAccumulatorServiceTests
     }
 
     [Fact]
+    public void Ordem_com_payload_nulo_deve_ser_invalida()
+    {
+        var service = CreateService();
+
+        var result = service.ProcessOrder(null);
+
+        Assert.Equal(OrderProcessingStatus.Invalid, result.Status);
+        Assert.False(result.Success);
+        Assert.Null(result.Exposure);
+        Assert.Equal("Corpo da requisição é obrigatório.", result.ErrorMessage);
+
+        var exposures = service.GetExposures();
+
+        Assert.Equal(0m, exposures["PETR4"]);
+        Assert.Equal(0m, exposures["VALE3"]);
+        Assert.Equal(0m, exposures["VIIA4"]);
+    }
+
+    [Fact]
     public void Ordem_com_lado_invalido_deve_ser_rejeitada()
     {
         var service = CreateService();
