@@ -317,6 +317,38 @@ public class OrderAccumulatorServiceTests
     }
 
     [Fact]
+    public void Ordem_com_ativo_em_minusculas_ou_com_espacos_deve_ser_aceita()
+    {
+        var service = CreateService();
+
+        var petr4 = service.ProcessOrder(new OrderRequest
+        {
+            Ativo = " petr4 ",
+            Lado = "C",
+            Quantidade = 100,
+            Preco = 10.00m
+        });
+
+        var vale3 = service.ProcessOrder(new OrderRequest
+        {
+            Ativo = "vale3",
+            Lado = "C",
+            Quantidade = 20,
+            Preco = 5.00m
+        });
+
+        var exposures = service.GetExposures();
+
+        Assert.Equal(OrderProcessingStatus.Accepted, petr4.Status);
+        Assert.Equal(1000.00m, petr4.Exposure);
+        Assert.Equal(OrderProcessingStatus.Accepted, vale3.Status);
+        Assert.Equal(100.00m, vale3.Exposure);
+        Assert.Equal(1000.00m, exposures["PETR4"]);
+        Assert.Equal(100.00m, exposures["VALE3"]);
+        Assert.Equal(0m, exposures["VIIA4"]);
+    }
+
+    [Fact]
     public void Ordem_com_lado_invalido_deve_ser_rejeitada()
     {
         var service = CreateService();

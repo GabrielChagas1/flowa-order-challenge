@@ -26,7 +26,7 @@ public sealed class OrderValidator
         }
 
         var errors = new List<string>();
-        var asset = request.Ativo;
+        var asset = request.Ativo?.Trim().ToUpperInvariant();
         var side = request.Lado;
         var quantity = request.Quantidade;
         var price = request.Preco;
