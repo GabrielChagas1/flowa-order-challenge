@@ -552,11 +552,8 @@ public class OrderAccumulatorServiceTests
 
         var results = await Task.WhenAll(task1, task2);
 
-        Assert.Single(results.Where(
-            r => r.Status == OrderProcessingStatus.Accepted));
-
-        Assert.Single(results.Where(
-            r => r.Status == OrderProcessingStatus.RejectedByLimit));
+        Assert.Single(results, r => r.Status == OrderProcessingStatus.Accepted);
+        Assert.Single(results, r => r.Status == OrderProcessingStatus.RejectedByLimit);
 
         Assert.All(results, result =>
             Assert.Equal(1_000_000.00m, result.Exposure));
